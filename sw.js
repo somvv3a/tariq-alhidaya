@@ -1,5 +1,5 @@
 /* عامل الخدمة: يخزّن هيكل التطبيق والبيانات، ويخزّن صفحات القرآن اللي اتفتحت */
-const V = 'th-v2';
+const V = 'th-v3';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'data.json', 'geo.json', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png',
