@@ -515,6 +515,7 @@ async function renderSeerah() {
 const routes = { quran: renderQuran, adhkar: renderAdhkar, duas: renderDuas, hadith: renderHadith, tibb: renderTibb, seerah: renderSeerah };
 
 async function route() {
+  if (!sheet.hidden) closeSheet();
   const hash = location.hash.replace(/^#\/?/, '');
   const parts = hash.split('/');
   const tab = routes[parts[0]] ? parts[0] : 'quran';

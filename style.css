@@ -81,16 +81,16 @@ main:focus{outline:none}
 /* ===== القرآن: صفحة المصحف ===== */
 .reader{position:relative;padding:4px 2px 10px 40px}
 .spine{
-  position:absolute;left:0;top:0;bottom:0;width:30px;
+  position:absolute;left:0;top:0;bottom:0;width:32px;
   border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;
-  padding-top:10px;gap:14px;
+  padding-top:8px;gap:12px;
 }
 .spine .pnum{
-  font-family:var(--serif);font-size:26px;color:var(--brass);
+  font-family:var(--serif);font-size:22px;line-height:1.1;color:var(--brass);
   writing-mode:vertical-rl;transform:rotate(180deg);line-height:1;
 }
 .spine .juz{
-  font-size:10px;color:var(--olive);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em;
+  font-size:9.5px;color:var(--olive);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em;
 }
 .spine .mem-dot{width:6px;height:6px;border-radius:50%;background:var(--brass);opacity:.85}
 .spine .mem-dot[hidden]{display:none}
@@ -189,8 +189,10 @@ select.chip{padding:6px 6px}
 /* ===== خريطة السيرة ===== */
 .mapwrap{margin:10px 0 4px;border:1px solid var(--line);background:var(--soft);position:relative}
 .map{display:block;width:100%;height:auto}
-.map .land{fill:var(--paper);stroke:var(--line);stroke-width:1}
-.map .water{fill:var(--soft)}
+.map .land{fill:#E4DFC9;stroke:#D6D0B8;stroke-width:1}
+.map .water{fill:#EEF0E7}
+[data-theme="night"] .map .land{fill:#17221D;stroke:#243330}
+[data-theme="night"] .map .water{fill:#0B1310}
 .map .pin{fill:var(--brass);stroke:var(--paper);stroke-width:2;cursor:pointer}
 .map .pin.on{fill:var(--ink)}
 .map .pin-label{font-family:var(--ui);font-size:15px;fill:var(--ink);pointer-events:none}
