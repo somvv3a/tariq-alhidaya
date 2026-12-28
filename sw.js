@@ -1,5 +1,5 @@
 /* عامل الخدمة: يخزّن هيكل التطبيق والبيانات، ويخزّن صفحات القرآن اللي اتفتحت */
-const V = 'th-v1';
+const V = 'th-v2';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'data.json', 'geo.json', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png',
@@ -40,11 +40,23 @@ self.addEventListener('fetch', e => {
   // الصوت: من الشبكة مباشرة
   if (url.hostname === 'everyayah.com') return;
 
+  // صفحات التنقل: الشبكة أولاً عشان التحديثات تبان، والكاش لو مفيش نت
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      caches.open(V).then(c =>
+        fetch(req, { cache: 'reload' })
+          .then(res => { if (res && res.ok) c.put('index.html', res.clone()); return res; })
+          .catch(() => c.match('index.html').then(hit => hit || c.match('./')))
+      )
+    );
+    return;
+  }
+
   // باقي الملفات: كاش أولاً مع تحديث في الخلفية
   e.respondWith(
     caches.open(V).then(c =>
       c.match(req).then(hit => {
-        const net = fetch(req).then(res => {
+        const net = fetch(req, { cache: 'reload' }).then(res => {
           if (res && res.ok && url.origin === location.origin) c.put(req, res.clone());
           return res;
         }).catch(() => hit);
