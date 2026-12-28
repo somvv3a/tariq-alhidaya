@@ -454,8 +454,8 @@ async function renderSeerah() {
       '<rect class="water" x="0" y="0" width="' + geo.w + '" height="' + geo.h + '"/>' +
       geo.countries.map(c => '<path class="land" d="' + c.d + '"/>').join('') +
       places.map((p, i) =>
-        '<circle class="pin" cx="' + px(p.lon).toFixed(1) + '" cy="' + py(p.lat).toFixed(1) + '" r="7" data-p="' + i + '"/>' +
-        (labelled[p.place] ? '<text class="pin-label" x="' + (px(p.lon) + 12).toFixed(1) + '" y="' + (py(p.lat) + 5).toFixed(1) + '">' + esc(p.place) + '</text>' : '')
+        '<circle class="pin" cx="' + px(p.lon).toFixed(1) + '" cy="' + py(p.lat).toFixed(1) + '" r="6.5" data-p="' + i + '"/>' +
+        (labelled[p.place] ? '<text class="pin-label" text-anchor="middle" x="' + px(p.lon).toFixed(1) + '" y="' + (py(p.lat) + 22).toFixed(1) + '">' + esc(p.place) + '</text>' : '')
       ).join('') +
     '</svg>';
 
