@@ -205,13 +205,13 @@ select.chip{padding:6px 6px}
 [data-theme="night"] .map .water{fill:#0A1210}
 .map .pin{fill:var(--brass);stroke:var(--paper);stroke-width:2;cursor:pointer}
 .map .pin.on{fill:var(--ink)}
-.map .pin-label{font-family:var(--ui);font-size:22px;fill:var(--ink);pointer-events:none}
-.map .pin-label.small{font-size:17px;fill:var(--olive)}
+.map .pin-label{font-family:var(--ui);font-size:11px;fill:var(--ink);pointer-events:none}
+.map .pin-label.small{font-size:10px;fill:var(--olive)}
 .map.zoomed .pin-label{font-size:5.4px}
 .map.zoomed .pin-label.small{font-size:4.4px}
 .map .hijra{fill:none;stroke:var(--brass);stroke-width:2.2;stroke-dasharray:9 7;opacity:.9}
 .map.zoomed .hijra{stroke-width:1}
-.map .route-label{font-family:var(--ui);font-size:19px;fill:var(--brass)}
+.map .route-label{font-family:var(--ui);font-size:10px;fill:var(--brass)}
 .map .pin{cursor:pointer}
 .map-controls{display:flex;gap:8px;margin:8px 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:11.5px;color:var(--olive);line-height:1.6}

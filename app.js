@@ -458,7 +458,7 @@ async function renderSeerah() {
   const far = places.filter(p => p !== mecca && !near(p));
 
   const W = geo.w, H = geo.h;
-  const VIEWS = { all: [0, 0, W, H], hijaz: [188, 386, 164, 96] };
+  const VIEWS = { all: [95, 40, 250, 440], hijaz: [188, 386, 164, 96] };
 
   const land = geo.countries.map(c => '<path class="land" d="' + c.d + '"/>').join('');
   const hijra = mecca && madina
@@ -485,8 +485,8 @@ async function renderSeerah() {
     shown.forEach(p => {
       const x = px(p.lon), y = py(p.lat);
       const big = !zoom && p === mecca;
-      const off = zoom ? [0, 8] : (OFF[p.place] || [0, 26]);
-      out += '<circle class="pin" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (zoom ? 2.4 : (big ? 13 : 9)) + '" data-p="' + esc(p.place) + '"/>';
+      const off = zoom ? [0, 7] : (OFF[p.place] || [0, 15]);
+      out += '<circle class="pin" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (zoom ? 2.4 : (big ? 7 : 5)) + '" data-p="' + esc(p.place) + '"/>';
       out += '<text class="pin-label' + (big ? '' : ' small') + '" text-anchor="middle" x="' + (x + off[0]).toFixed(1) + '" y="' + (y + off[1]).toFixed(1) + '">' +
              esc(big ? 'مكة وما حولها' : p.place) + '</text>';
     });
