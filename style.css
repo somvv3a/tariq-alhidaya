@@ -85,6 +85,11 @@ main:focus{outline:none}
   padding:18px 12px 30px;margin:6px 0 14px;
   min-height:calc(100svh - 268px);display:flex;flex-direction:column;justify-content:center;
 }
+.page::before{
+  content:"";position:absolute;inset:7px;border:1px solid var(--line);opacity:.5;pointer-events:none;
+}
+.page.sparse{min-height:calc(100svh - 292px)}
+.page.sparse .qtext{font-size:clamp(24px,6.6vw,31px);line-height:2.8;text-align:center;text-align-last:center}
 .page::after{
   content:"";position:absolute;left:50%;bottom:12px;width:28px;height:1px;background:var(--brass);
   transform:translateX(-50%);opacity:.5;

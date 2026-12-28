@@ -244,7 +244,7 @@ async function loadPage(page) {
             'aria-label="الآية ' + arNum(a) + '">' + esc(v.text_uthmani) +
             '<span class="ay">' + arNum(a) + '</span> </span>';
   });
-  body.innerHTML = '<div class="page"><p class="qtext">' + html + '</p></div>';
+  body.innerHTML = '<div class="page' + (verses.length < 10 ? ' sparse' : '') + '"><p class="qtext">' + html + '</p></div>';
 
   body.querySelectorAll('.ayah').forEach(node => {
     const open = () => openAyah(node.dataset.key);
