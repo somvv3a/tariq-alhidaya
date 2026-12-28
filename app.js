@@ -477,11 +477,17 @@ async function renderSeerah() {
     const shown = zoom ? places : [mecca].concat(far).filter(Boolean);
     let out = '<rect class="water" x="0" y="0" width="' + W + '" height="' + H + '"/>' + land;
     if (!zoom) out += hijra;
+    const OFF = {
+      'مكة المكرمة': [0, 30], 'المدينة المنورة': [-34, -16], 'بدر': [26, 28], 'خيبر': [30, -14],
+      'تبوك': [0, -18], 'مؤتة': [0, -18], 'جبل أحد': [0, -18], 'الحديبية': [-18, 22],
+      'غار حراء': [22, -12], 'وادي حنين': [16, 26], 'الطائف': [0, 26]
+    };
     shown.forEach(p => {
       const x = px(p.lon), y = py(p.lat);
       const big = !zoom && p === mecca;
+      const off = zoom ? [0, 8] : (OFF[p.place] || [0, 26]);
       out += '<circle class="pin" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (zoom ? 2.4 : (big ? 13 : 9)) + '" data-p="' + esc(p.place) + '"/>';
-      out += '<text class="pin-label' + (big ? '' : ' small') + '" text-anchor="middle" x="' + x.toFixed(1) + '" y="' + (y + (zoom ? 8 : 26)).toFixed(1) + '">' +
+      out += '<text class="pin-label' + (big ? '' : ' small') + '" text-anchor="middle" x="' + (x + off[0]).toFixed(1) + '" y="' + (y + off[1]).toFixed(1) + '">' +
              esc(big ? 'مكة وما حولها' : p.place) + '</text>';
     });
     svg.innerHTML = out;
