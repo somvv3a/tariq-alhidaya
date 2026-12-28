@@ -118,6 +118,9 @@ function getAudio() {
   if (!state.audio) {
     state.audio = new Audio();
     state.audio.preload = 'none';
+    state.audio.id = 'quranAudio';
+    state.audio.style.display = 'none';
+    document.body.appendChild(state.audio);
     state.audio.addEventListener('ended', () => playNext());
   }
   return state.audio;
@@ -241,7 +244,7 @@ async function loadPage(page) {
             'aria-label="الآية ' + arNum(a) + '">' + esc(v.text_uthmani) +
             '<span class="ay">' + arNum(a) + '</span> </span>';
   });
-  body.innerHTML = '<p class="qtext">' + html + '</p>';
+  body.innerHTML = '<div class="page"><p class="qtext">' + html + '</p></div>';
 
   body.querySelectorAll('.ayah').forEach(node => {
     const open = () => openAyah(node.dataset.key);
@@ -447,22 +450,66 @@ async function renderSeerah() {
   const [lon0, lat0, lon1, lat1] = geo.bbox;
   const px = lon => ((lon - lon0) / (lon1 - lon0)) * geo.w;
   const py = lat => ((lat1 - lat) / (lat1 - lat0)) * geo.h;
-  const labelled = { 'مكة المكرمة': 1, 'المدينة المنورة': 1, 'بدر': 1, 'تبوك': 1, 'مؤتة': 1, 'خيبر': 1 };
 
-  const svg =
-    '<svg class="map" viewBox="0 0 ' + geo.w + ' ' + geo.h + '" role="img" aria-label="خريطة مواضع أحداث السيرة في الجزيرة العربية والشام">' +
-      '<rect class="water" x="0" y="0" width="' + geo.w + '" height="' + geo.h + '"/>' +
-      geo.countries.map(c => '<path class="land" d="' + c.d + '"/>').join('') +
-      places.map((p, i) =>
-        '<circle class="pin" cx="' + px(p.lon).toFixed(1) + '" cy="' + py(p.lat).toFixed(1) + '" r="6.5" data-p="' + i + '"/>' +
-        (labelled[p.place] ? '<text class="pin-label" text-anchor="middle" x="' + px(p.lon).toFixed(1) + '" y="' + (py(p.lat) + 22).toFixed(1) + '">' + esc(p.place) + '</text>' : '')
-      ).join('') +
-    '</svg>';
+  const mecca = places.find(p => p.place === 'مكة المكرمة');
+  const madina = places.find(p => p.place === 'المدينة المنورة');
+  const near = p => mecca && Math.hypot(px(p.lon) - px(mecca.lon), py(p.lat) - py(mecca.lat)) < 46;
+  const cluster = places.filter(p => p !== mecca && near(p));
+  const far = places.filter(p => p !== mecca && !near(p));
+
+  const W = geo.w, H = geo.h;
+  const VIEWS = { all: [0, 0, W, H], hijaz: [188, 386, 164, 96] };
+
+  const land = geo.countries.map(c => '<path class="land" d="' + c.d + '"/>').join('');
+  const hijra = mecca && madina
+    ? '<path class="hijra" d="M' + px(mecca.lon).toFixed(1) + ',' + py(mecca.lat).toFixed(1) +
+      ' L' + px(39.8498).toFixed(1) + ',' + py(21.3773).toFixed(1) +
+      ' Q' + px(37.9).toFixed(1) + ',' + py(26.2).toFixed(1) + ' ' + px(madina.lon).toFixed(1) + ',' + py(madina.lat).toFixed(1) + '"/>' +
+      '<text class="route-label" text-anchor="middle" x="' + px(37.6).toFixed(1) + '" y="' + (py(26.0) + 6).toFixed(1) + '">طريق الهجرة</text>'
+    : '';
+
+  function drawMap(mode) {
+    const svg = document.getElementById('mapSvg');
+    if (!svg) return;
+    const zoom = mode === 'hijaz';
+    svg.setAttribute('viewBox', VIEWS[mode].join(' '));
+    svg.classList.toggle('zoomed', zoom);
+    const shown = zoom ? places : [mecca].concat(far).filter(Boolean);
+    let out = '<rect class="water" x="0" y="0" width="' + W + '" height="' + H + '"/>' + land;
+    if (!zoom) out += hijra;
+    shown.forEach(p => {
+      const x = px(p.lon), y = py(p.lat);
+      const big = !zoom && p === mecca;
+      out += '<circle class="pin" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (zoom ? 2.4 : (big ? 13 : 9)) + '" data-p="' + esc(p.place) + '"/>';
+      out += '<text class="pin-label' + (big ? '' : ' small') + '" text-anchor="middle" x="' + x.toFixed(1) + '" y="' + (y + (zoom ? 8 : 26)).toFixed(1) + '">' +
+             esc(big ? 'مكة وما حولها' : p.place) + '</text>';
+    });
+    svg.innerHTML = out;
+    svg.querySelectorAll('.pin').forEach(pin => pin.addEventListener('click', () => {
+      const p = places.find(x => x.place === pin.dataset.p);
+      if (!p) return;
+      if (p === mecca && !svg.classList.contains('zoomed')) { drawMap('hijaz'); return; }
+      if (p.events.length === 1) return showEvent(p.events[0]);
+      openSheet(p.place, '<div class="sheet-actions">' +
+        p.events.map(e => '<button class="chip" type="button" data-pick="' + ev.indexOf(e) + '">' + esc(e.title) + '</button>').join('') +
+        '</div>');
+      sheetContent.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => showEvent(ev[+b.dataset.pick])));
+    }));
+  }
 
   view.innerHTML =
     '<h2 class="section-title">خريطة السيرة</h2>' +
     '<p class="lede">دوس على أي علامة على الخريطة، أو على حدث من اللي تحت، تشوف تاريخه ومكانه والآيات اللي نزلت فيه.</p>' +
-    '<div class="mapwrap">' + svg + '</div>' +
+    '<div class="mapwrap"><svg class="map" id="mapSvg" role="img" aria-label="خريطة مواضع أحداث السيرة في الجزيرة العربية والشام"></svg></div>' +
+    '<div class="map-controls">' +
+      '<button class="chip" type="button" id="zoomHijaz">تكبير الحجاز</button>' +
+      '<button class="chip" type="button" id="zoomAll">الخريطة كلها</button>' +
+    '</div>' +
+    '<div class="legend">' +
+      '<span><i class="dot"></i>موضع حدث</span>' +
+      '<span><i class="dash"></i>طريق الهجرة</span>' +
+      '<span>دوس على مكة تشوف المواضع اللي حواليها</span>' +
+    '</div>' +
     '<ol class="timeline">' +
       ev.map((e, i) =>
         '<li><button type="button" data-ev="' + i + '">' +
@@ -482,6 +529,10 @@ async function renderSeerah() {
       ).join('') +
     '</ol>' +
     '<div class="note">التواريخ من المقالات الموسوعية الموثقة لكل غزوة، والآيات من المصحف، وأحاديث الصحابة من الدرر السنية. راجع <a href="https://dorar.net" target="_blank" rel="noopener">الموسوعة الحديثية</a> لأي حديث.</div>';
+
+  drawMap('all');
+  document.getElementById('zoomHijaz').addEventListener('click', () => drawMap('hijaz'));
+  document.getElementById('zoomAll').addEventListener('click', () => drawMap('all'));
 
   const showEvent = e => {
     const verses = e.verses.map(v =>
