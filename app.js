@@ -18,7 +18,7 @@ const sheetTitle = document.getElementById('sheetTitle');
 const sheetContent = document.getElementById('sheetContent');
 const tabs = Array.from(document.querySelectorAll('.tabs a'));
 
-const state = { data: null, geo: null, chapters: null, audio: null, queue: [], qi: 0, currentPage: 1 };
+const state = { data: null, geo: null, binaa: null, chapters: null, audio: null, queue: [], qi: 0, currentPage: 1 };
 const pageCache = new Map();
 
 /* ---------- تخزين ---------- */
@@ -87,6 +87,13 @@ async function ensureGeo() {
   if (!r.ok) throw new Error('geo');
   state.geo = await r.json();
   return state.geo;
+}
+async function ensureBinaa() {
+  if (state.binaa) return state.binaa;
+  const r = await fetch('binaa.json');
+  if (!r.ok) throw new Error('binaa');
+  state.binaa = await r.json();
+  return state.binaa;
 }
 async function ensureChapters() {
   if (state.chapters) return state.chapters;
@@ -575,8 +582,101 @@ async function renderSeerah() {
   }));
 }
 
+/* ================= البناء المنهجي ================= */
+async function renderBinaa() {
+  const b = await ensureBinaa();
+  const marks = store.get('binaa', {});
+  const stages = [];
+  b.levels.forEach(l => l.stages.forEach(s => stages.push({ s: s, level: l.name })));
+  const total = stages.length;
+  const doneN = stages.filter(x => marks[x.s.id]).length;
+
+  const itemLine = i =>
+    '<li><span class="bk">' + esc(i.t) + (i.by ? ' <span class="by">· ' + esc(i.by) + '</span>' : '') + '</span></li>';
+
+  const cards = stages.map((x, idx) => {
+    const s = x.s;
+    const books = s.items.filter(i => i.kind === 'كتاب');
+    const shown = (books.length ? books : s.items).slice(0, 3);
+    const rest = s.items.length - shown.length;
+    const on = !!marks[s.id];
+    return '<li class="' + (on ? 'done' : '') + '">' +
+      '<span class="node">' + arNum(idx + 1) + '</span>' +
+      '<div class="stage" data-open="' + s.id + '">' +
+        '<div class="stage-top">' +
+          '<div><span class="stage-level">' + esc(x.level) + '</span>' +
+          '<h3>' + esc(s.title) + '</h3></div>' +
+          '<button class="mark" type="button" data-mark="' + s.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+            (on ? 'خلصت ✓' : 'علّم كمخلص') + '</button>' +
+        '</div>' +
+        '<p class="covers">' + esc(s.covers) + '</p>' +
+        (shown.length ? '<ul class="books">' + shown.map(itemLine).join('') + '</ul>' : '') +
+        '<div class="stage-foot">' +
+          '<span class="batch">' + esc(s.sub || '') + '</span>' +
+          '<button class="more" type="button">' + (rest > 0 ? 'و' + arNum(rest) + ' كمان · ' : '') + 'التفاصيل</button>' +
+        '</div>' +
+      '</div>' +
+    '</li>';
+  }).join('');
+
+  view.innerHTML =
+    '<h2 class="section-title">خريطة البناء المنهجي</h2>' +
+    '<p class="lede">الطريق مرتّب من أول مرحلة لآخر مستوى: كل مرحلة بكتبها واللي بتغطيه، وعلّم عليها لما تخلصها.</p>' +
+    '<div class="prog-head"><h3>' + esc(b.program.name) + '</h3>' +
+      '<p>' + esc(b.program.line) + '</p>' +
+      '<p style="margin-top:6px">' + esc(b.program.by) + '</p></div>' +
+    '<div class="prog-meta">' + b.program.meta.map(m =>
+      '<div><b>' + esc(m.v) + '</b><span>' + esc(m.k) + '</span></div>').join('') + '</div>' +
+    '<div class="progress path-progress"><span class="bar"><i id="binaaBar" style="width:' + Math.round(doneN / total * 100) + '%"></i></span>' +
+      '<span class="lbl">خلصت <b id="binaaDone">' + arNum(doneN) + '</b> من ' + arNum(total) + '</span></div>' +
+    '<ol class="path">' + cards + '</ol>' +
+    '<h2 class="section-title">البرنامج نفسه</h2>' +
+    '<ul class="facts">' + b.program.facts.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
+    '<h2 class="section-title">المصادر</h2>' +
+    '<ul class="srclist">' + b.sources.map(x =>
+      '<li><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a></li>').join('') + '</ul>' +
+    '<div class="note">' + esc(b.disclaimer) + '</div>';
+
+  const openStage = (s, level) => {
+    let html = '<div class="src">' + esc(level) + (s.sub ? ' · ' + esc(s.sub) : '') + '</div>' +
+      '<p class="lede">' + esc(s.covers) + '</p>';
+    [['كتاب', 'الكتب'], ['محاضرة', 'المواد المرئية']].forEach(g => {
+      const list = s.items.filter(i => i.kind === g[0]);
+      if (!list.length) return;
+      html += '<h4 class="sheet-h">' + g[1] + '</h4><ul class="books big">' + list.map(itemLine).join('') + '</ul>';
+    });
+    if (!s.items.length) html += '<p class="empty">مفيش قائمة مقررات منشورة للمرحلة دي.</p>';
+    if (s.note) html += '<p class="note">' + esc(s.note) + '</p>';
+    html += '<div class="note">المصدر: ' + esc(s.source) + '</div>';
+    openSheet(s.title, html);
+  };
+
+  view.querySelectorAll('[data-mark]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = btn.dataset.mark;
+      const m = store.get('binaa', {});
+      if (m[id]) delete m[id]; else m[id] = todayCairo();
+      store.set('binaa', m);
+      const li = btn.closest('li');
+      const on = !!m[id];
+      li.classList.toggle('done', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? 'خلصت ✓' : 'علّم كمخلص';
+      const n = stages.filter(x => m[x.s.id]).length;
+      document.getElementById('binaaDone').textContent = arNum(n);
+      document.getElementById('binaaBar').style.width = Math.round(n / total * 100) + '%';
+    });
+  });
+  view.querySelectorAll('[data-open]').forEach(el => {
+    const st = stages.find(x => x.s.id === el.dataset.open);
+    if (!st) return;
+    el.addEventListener('click', () => openStage(st.s, st.level));
+  });
+}
+
 /* ================= التوجيه ================= */
-const routes = { quran: renderQuran, adhkar: renderAdhkar, duas: renderDuas, hadith: renderHadith, tibb: renderTibb, seerah: renderSeerah };
+const routes = { quran: renderQuran, adhkar: renderAdhkar, duas: renderDuas, hadith: renderHadith, tibb: renderTibb, seerah: renderSeerah, binaa: renderBinaa };
 
 async function route() {
   if (!sheet.hidden) closeSheet();

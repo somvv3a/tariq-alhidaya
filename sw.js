@@ -1,7 +1,7 @@
 /* عامل الخدمة: يخزّن هيكل التطبيق والبيانات، ويخزّن صفحات القرآن اللي اتفتحت */
-const V = 'th-v3';
+const V = 'th-v4';
 const SHELL = [
-  './', 'index.html', 'style.css', 'app.js', 'data.json', 'geo.json', 'manifest.webmanifest',
+  './', 'index.html', 'style.css', 'app.js', 'data.json', 'geo.json', 'binaa.json', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png',
   'AmiriQuran-400-normal.woff2', 'Amiri-400-normal.woff2', 'Amiri-700-normal.woff2',
   'IBMPlexSansArabic-300-normal.woff2', 'IBMPlexSansArabic-400-normal.woff2',
