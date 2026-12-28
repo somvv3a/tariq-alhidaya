@@ -90,7 +90,7 @@ main:focus{outline:none}
 .page::before{
   content:"";position:absolute;inset:5px;border:1px solid var(--brass);opacity:.38;pointer-events:none;
 }
-.page.sparse{min-height:min(62svh,470px);padding:24px 14px 42px}
+.page.sparse{min-height:min(52svh,404px);padding:24px 14px 42px}
 .page.sparse .qtext{font-size:clamp(24px,6.6vw,31px);line-height:2.6;text-align:center;text-align-last:center}
 .page::after{
   content:"";position:absolute;left:50%;bottom:13px;width:54px;height:5px;
