@@ -1,0 +1,241 @@
+/* ===== طريق الهداية — ورق وحبر =====
+   خطوط: أميري قرآن لنص المصحف، أميري للعناوين، IBM Plex Sans Arabic للواجهة. */
+
+@font-face{font-family:'Amiri Quran';src:url('AmiriQuran-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Amiri';src:url('Amiri-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Amiri';src:url('Amiri-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'UI';src:url('IBMPlexSansArabic-300-normal.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'UI';src:url('IBMPlexSansArabic-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'UI';src:url('IBMPlexSansArabic-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'UI';src:url('IBMPlexSansArabic-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+
+:root{
+  --paper:#F3F1E7;
+  --ink:#17241F;
+  --brass:#A5803C;
+  --olive:#6F7F6A;
+  --line:#DDD8C7;
+  --soft:#EAE6D7;
+  --shadow:none;
+  --ui:'UI','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --serif:'Amiri',serif;
+  --quran:'Amiri Quran','Amiri',serif;
+}
+[data-theme="night"]{
+  --paper:#0F1714;
+  --ink:#E9E4D5;
+  --brass:#C39B54;
+  --olive:#93A08C;
+  --line:#26332C;
+  --soft:#16201C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--ui);font-size:15px;line-height:1.75;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:calc(66px + env(safe-area-inset-bottom));
+}
+a{color:inherit}
+button{font-family:inherit}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* ===== رأس الصفحة ===== */
+.top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px 9px;background:var(--paper);border-bottom:1px solid var(--line);
+}
+.brand{font-family:var(--serif);font-weight:700;font-size:19px;margin:0;letter-spacing:.2px}
+.ghost{
+  background:none;border:0;color:var(--olive);padding:6px;margin:-6px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.ghost:hover{color:var(--ink)}
+
+main{max-width:760px;margin:0 auto;padding:0 16px}
+main:focus{outline:none}
+
+/* ===== التنقل السفلي ===== */
+.tabs{
+  position:fixed;inset-inline:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
+  background:var(--paper);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabs a{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;
+  color:var(--olive);text-decoration:none;font-size:10.5px;font-weight:500;
+  border-top:2px solid transparent;
+}
+.tabs a svg{width:19px;height:19px}
+.tabs a[aria-current="page"]{color:var(--ink);border-top-color:var(--brass)}
+
+/* ===== عناوين ومقدّمات ===== */
+.lede{color:var(--olive);font-size:13px;line-height:1.65;margin:14px 0 4px}
+.section-title{
+  font-family:var(--serif);font-size:21px;margin:22px 0 2px;font-weight:700;
+}
+.rule{height:1px;background:var(--line);border:0;margin:14px 0}
+
+/* ===== القرآن: صفحة المصحف ===== */
+.reader{position:relative;padding:4px 2px 10px 40px}
+.spine{
+  position:absolute;left:0;top:0;bottom:0;width:30px;
+  border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;
+  padding-top:10px;gap:14px;
+}
+.spine .pnum{
+  font-family:var(--serif);font-size:26px;color:var(--brass);
+  writing-mode:vertical-rl;transform:rotate(180deg);line-height:1;
+}
+.spine .juz{
+  font-size:10px;color:var(--olive);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em;
+}
+.spine .mem-dot{width:6px;height:6px;border-radius:50%;background:var(--brass);opacity:.85}
+.spine .mem-dot[hidden]{display:none}
+
+.pagebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px}
+.pagebar .where{font-size:12px;color:var(--olive)}
+.pager{display:flex;gap:6px}
+.pager button{
+  background:none;border:1px solid var(--line);color:var(--ink);border-radius:3px;
+  padding:5px 9px;font-size:12px;cursor:pointer;min-width:36px;
+}
+.pager button:disabled{opacity:.35;cursor:default}
+
+.surah-band{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  border-top:1px solid var(--brass);border-bottom:1px solid var(--brass);
+  padding:7px 6px;margin:18px 0 10px;font-family:var(--serif);font-size:17px;
+}
+.surah-band .meta{font-family:var(--ui);font-size:10.5px;color:var(--olive)}
+.bismillah{font-family:var(--quran);text-align:center;font-size:19px;margin:10px 0 6px;color:var(--ink)}
+
+.qtext{
+  font-family:var(--quran);font-size:clamp(21px,5.6vw,27px);line-height:2.35;
+  text-align:justify;text-align-last:center;word-spacing:.04em;margin:0 0 6px;
+}
+.ayah{cursor:pointer;border-radius:3px;padding:0 1px}
+.ayah:hover{background:var(--soft)}
+.ayah.is-playing{background:var(--soft);box-shadow:inset 0 -2px 0 var(--brass)}
+.ayah.is-mem .ay{background:var(--brass);color:var(--paper);border-color:var(--brass)}
+.ay{
+  font-family:var(--ui);font-size:12px;line-height:1.7;color:var(--brass);
+  border:1px solid var(--brass);border-radius:50%;padding:0 .3em;margin:0 .22em;
+  display:inline-block;min-width:1.65em;text-align:center;vertical-align:middle;
+}
+
+.reader-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 8px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);
+  color:var(--ink);border-radius:3px;padding:6px 10px;font-size:12px;cursor:pointer;
+}
+.chip[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+.chip svg{width:15px;height:15px}
+select.chip{padding:6px 6px}
+
+.note{
+  border-inline-start:2px solid var(--brass);padding:2px 10px;color:var(--olive);
+  font-size:12.5px;line-height:1.7;margin:14px 0;
+}
+
+/* ===== قوائم المحتوى ===== */
+.entry{border-bottom:1px solid var(--line);padding:16px 0 14px}
+.entry:first-of-type{border-top:1px solid var(--line)}
+.entry h3{font-family:var(--serif);font-size:18px;margin:0 0 6px;font-weight:700}
+.entry .matn{
+  font-family:var(--quran);font-size:20px;line-height:2.05;margin:0 0 8px;
+}
+.entry .matn.small{font-family:var(--ui);font-size:14.5px;line-height:1.85}
+.entry .sharh{color:var(--ink);font-size:14px;line-height:1.9;margin:8px 0 0;opacity:.92}
+.entry .src{font-size:11.5px;color:var(--olive);line-height:1.7;margin-top:8px}
+.entry .src a{color:var(--brass);text-decoration:none;border-bottom:1px solid currentColor}
+.grade{color:var(--brass)}
+.entry details{margin-top:10px}
+.entry summary{
+  cursor:pointer;font-size:12.5px;color:var(--brass);list-style:none;
+}
+.entry summary::-webkit-details-marker{display:none}
+.entry summary::before{content:"＋ ";font-size:12px}
+.entry details[open] summary::before{content:"− "}
+
+/* ===== الأذكار ===== */
+.dhikr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;
+  border-bottom:1px solid var(--line);padding:14px 0}
+.dhikr .txt{font-family:var(--quran);font-size:19px;line-height:2.05;margin:0}
+.counter{
+  width:52px;height:52px;border-radius:50%;border:1px solid var(--brass);background:none;
+  color:var(--brass);font-size:15px;font-weight:600;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;line-height:1;
+}
+.counter.done{background:var(--brass);color:var(--paper);border-color:var(--brass)}
+.progress{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:12px;color:var(--olive)}
+.progress .bar{flex:1;height:2px;background:var(--line)}
+.progress .bar i{display:block;height:2px;background:var(--brass);width:0}
+
+/* ===== الأدعية ===== */
+.acc{border-bottom:1px solid var(--line)}
+.acc summary{
+  cursor:pointer;list-style:none;padding:14px 0;font-family:var(--serif);font-size:17px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";color:var(--brass);font-family:var(--ui);font-size:16px}
+.acc[open] summary::after{content:"−"}
+.acc .body{padding:0 0 14px}
+.acc .body p{font-family:var(--quran);font-size:19px;line-height:2.05;margin:0 0 12px}
+
+/* ===== خريطة السيرة ===== */
+.mapwrap{margin:10px 0 4px;border:1px solid var(--line);background:var(--soft);position:relative}
+.map{display:block;width:100%;height:auto}
+.map .land{fill:var(--paper);stroke:var(--line);stroke-width:1}
+.map .water{fill:var(--soft)}
+.map .pin{fill:var(--brass);stroke:var(--paper);stroke-width:2;cursor:pointer}
+.map .pin.on{fill:var(--ink)}
+.map .pin-label{font-family:var(--ui);font-size:15px;fill:var(--ink);pointer-events:none}
+.map .pin-label.small{font-size:12.5px;fill:var(--olive)}
+
+.timeline{list-style:none;margin:14px 0 0;padding:0}
+.timeline li{border-bottom:1px solid var(--line)}
+.timeline button{
+  width:100%;background:none;border:0;padding:13px 0;text-align:start;cursor:pointer;color:inherit;
+  display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline;
+}
+.timeline .t{font-family:var(--serif);font-size:17px}
+.timeline .d{font-size:11.5px;color:var(--olive);white-space:nowrap}
+.ayah-quote{
+  font-family:var(--quran);font-size:20px;line-height:2.1;margin:10px 0 4px;text-align:justify;
+}
+.ayah-quote .ref{font-family:var(--ui);font-size:11.5px;color:var(--brass);white-space:nowrap}
+
+/* ===== الورقة السفلية ===== */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(10,18,15,.45)}
+.sheet-body{
+  position:relative;width:100%;max-height:84vh;overflow:auto;background:var(--paper);
+  border-top:1px solid var(--brass);padding:14px 16px calc(20px + env(safe-area-inset-bottom));
+  animation:sheet-in 220ms ease-out;max-width:760px;margin:0 auto;
+}
+@keyframes sheet-in{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sheet-head h2{font-family:var(--serif);font-size:18px;margin:0;font-weight:700}
+.sheet-content .matn{font-family:var(--quran);font-size:21px;line-height:2.1;margin:0 0 10px}
+.sheet-content .tafsir{font-size:14px;line-height:1.95}
+.sheet-content .tafsir h4{font-size:12px;color:var(--olive);font-weight:500;margin:14px 0 4px}
+.sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+
+/* ===== حالات ===== */
+.skeleton{color:var(--olive);font-size:13px;padding:20px 0}
+.err{border-inline-start:2px solid var(--brass);padding:8px 10px;font-size:13px;color:var(--ink);background:var(--soft)}
+.empty{color:var(--olive);font-size:13.5px;padding:18px 0}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media (min-width:640px){
+  body{font-size:15.5px}
+  .tabs a{font-size:11.5px}
+  main{padding:0 24px}
+}
