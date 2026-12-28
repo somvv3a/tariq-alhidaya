@@ -478,9 +478,10 @@ async function renderSeerah() {
     let out = '<rect class="water" x="0" y="0" width="' + W + '" height="' + H + '"/>' + land;
     if (!zoom) out += hijra;
     const OFF = {
-      'مكة المكرمة': [0, 30], 'المدينة المنورة': [-34, -16], 'بدر': [26, 28], 'خيبر': [30, -14],
-      'تبوك': [0, -18], 'مؤتة': [0, -18], 'جبل أحد': [0, -18], 'الحديبية': [-18, 22],
-      'غار حراء': [22, -12], 'وادي حنين': [16, 26], 'الطائف': [0, 26]
+      'مكة المكرمة': [0, 30], 'المدينة المنورة': [11, 20, 'start'], 'بدر': [24, 26, 'start'],
+      'خيبر': [24, -12, 'start'], 'تبوك': [0, -14], 'مؤتة': [0, -14],
+      'جبل أحد': [-11, -12, 'end'], 'الحديبية': [-16, 22, 'end'],
+      'غار حراء': [20, -10, 'start'], 'وادي حنين': [14, 26, 'start'], 'الطائف': [0, 24]
     };
     shown.forEach(p => {
       const x = px(p.lon), y = py(p.lat);
@@ -488,7 +489,7 @@ async function renderSeerah() {
       const off = zoom ? [0, 7] : (OFF[p.place] || [0, 15]);
       out += '<circle class="pin" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (zoom ? 2.4 : (big ? 7 : 5)) + '" data-p="' + esc(p.place) + '"/>';
       const vb = VIEWS[mode];
-      let lx = x + off[0], ly = y + off[1], anch = 'middle';
+      let lx = x + off[0], ly = y + off[1], anch = off[2] || 'middle';
       if (lx > vb[0] + vb[2] - 10) { anch = 'end'; lx = vb[0] + vb[2] - 6; }
       else if (lx < vb[0] + 10) { anch = 'start'; lx = vb[0] + 6; }
       if (ly < vb[1] + 14) ly = vb[1] + 14;
